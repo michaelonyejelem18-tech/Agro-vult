@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroVault x Wema ALAT Prototype</title>
+  <style>
+    /* Global & Container Layout */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    /* Mobile Device Frame */
+    .phone-frame {
+      width: 375px;
+      height: 720px;
+      background-color: #f8fafc;
+      border-radius: 40px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      border: 8px solid #334155;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar (Wema Purple Theme) */
+    .header {
+      background: linear-gradient(135deg, #4c1d95, #6d28d9);
+      color: white;
+      padding: 24px 20px 16px;
+      text-align: center;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    /* Screen Views */
+    .content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    /* Cards & Widgets */
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      background-color: #dcfce7;
+      color: #15803d;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* Action Buttons */
+    .btn {
+      width: 100%;
+      background-color: #6d28d9;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background-color: #5b21b6;
+    }
+
+    /* Navigation Bar */
+    .navbar {
+      display: flex;
+      background: white;
+      border-top: 1px solid #e2e8f0;
+      padding: 12px 0;
+    }
+
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .nav-item.active {
+      color: #6d28d9;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame">
+    <!-- Header -->
+    <div class="header">
+      <h2>AgroVault x ALAT</h2>
+      <p>Smart Silo & De-Risked Credit Hub</p>
+    </div>
+
+    <!-- Screen Content Area -->
+    <div class="content">
+      
+      <!-- VIEW 1: SILO DASHBOARD -->
+      <div id="dashboard" class="view active">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="stat-label">Silo Unit #04 (Kano Cluster)</span>
+            <span class="badge">Connected (IoT)</span>
+          </div>
+          <div class="stat-value" style="margin-top:8px;">10 Bags (Maize)</div>
+          <p style="font-size:12px; color:#64748b; margin:4px 0 0;">Est. Asset Value: ₦350,000</p>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">Real-Time Telemetry</div>
+          <p style="font-size:13px; margin:4px 0;">🌡️ Temp: <b>24.5°C</b> (Safe)</p>
+          <p style="font-size:13px; margin:4px 0;">💧 Moisture: <b>11.2%</b> (Optimal)</p>
+        </div>
+
+        <button class="btn" onclick="requestCredit()">Request ALAT Micro-Loan</button>
+      </div>
+
+      <!-- VIEW 2: USSD SIMULATOR -->
+      <div id="ussd" class="view">
+        <div class="card" style="background-color:#1e293b; color:white; font-family:monospace;">
+          <p style="color:#4ade80;">> Dialing *945*88#...</p>
+          <hr style="border-color:#334155;">
+          <p>AgroVault Menu:<br>
+          1. View Grain Deposit<br>
+          2. Check Credit Limit<br>
+          3. Confirm Loan Payout</p>
+          <p style="color:#fbbf24;">Reply: 3</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="navbar">
+      <div class="nav-item active" onclick="switchView('dashboard', this)">App UI</div>
+      <div class="nav-item" onclick="switchView('ussd', this)">USSD Mode</div>
+    </div>
+  </div>
+
+  <script>
+    // Tab Switcher Logic
+    function switchView(viewId, element) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      
+      document.getElementById(viewId).classList.add('active');
+      element.classList.add('active');
+    }
+
+    // Interactive Action Trigger
+    function requestCredit() {
+      alert("✅ Loan Request Approved!\n\n₦140,000 (40% collateral value) credited to your Wema ALAT Account #22039102.");
+    }
+  </script>
+
+</body>
+</html>
